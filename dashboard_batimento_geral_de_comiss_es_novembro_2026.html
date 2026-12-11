@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Batimento Geral de Comissões — Novembro 2026 | Diretoria</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#060b16',
+              900: '#0b1324',
+              800: '#111d35',
+              700: '#182847',
+              600: '#22365e'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Scrollbar for Executive Polish */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1324;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #22365e;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3b82f6;
+    }
+  </style>
+</head>
+<body class="bg-navy-950 text-slate-100 font-sans antialiased min-h-screen selection:bg-blue-500 selection:text-white">
+
+  <!-- Container Principal -->
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Cabeçalho Executivo -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-6 border-b border-navy-700/80 mb-6">
+      <div>
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-blue-500/15 text-blue-400 border border-blue-500/30">
+            SGCOR • RR01
+          </span>
+          <span class="text-xs font-medium text-slate-400">Competência: Novembro / 2026</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mt-2">
+          Batimento Geral de Comissões Recebidas
+        </h1>
+        <p class="text-sm text-slate-400 mt-1">
+          Período de Recebimento: <strong class="text-slate-200">01/11/2026 a 30/11/2026</strong> • Painel Executivo Consolidado
+        </p>
+      </div>
+
+      <!-- Status / Auditoria Dinâmica -->
+      <div class="flex flex-wrap items-center gap-3">
+        <div id="auditBadge" class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-sm">
+          Base Auditada: 57 Documentos | R$ 16.276,99
+        </div>
+        <button id="btnExportCSV" class="bg-navy-800 hover:bg-navy-700 text-slate-200 border border-navy-600 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer">
+          Exportar Visão (CSV)
+        </button>
+      </div>
+    </header>
+
+    <!-- Barra de Filtros Interativos -->
+    <section aria-label="Filtros do Dashboard" class="bg-navy-900/90 border border-navy-700 rounded-2xl p-4 sm:p-5 mb-6 shadow-lg">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+        <!-- Filtro Corretora -->
+        <div>
+          <label for="filterCorretora" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            Corretora / Carteira
+          </label>
+          <select id="filterCorretora" class="w-full bg-navy-800 border border-navy-600 text-white text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-blue-500 transition-colors">
+            <option value="TODAS">Todas as Corretoras (GeP + Natuseg)</option>
+            <option value="GeP">GeP (Demais Extratos)</option>
+            <option value="Natuseg">Natuseg (EXT_NATUSEG_26.11.2026)</option>
+          </select>
+        </div>
+
+        <!-- Filtro Seguradora -->
+        <div>
+          <label for="filterSeguradora" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            Seguradora / Operadora
+          </label>
+          <select id="filterSeguradora" class="w-full bg-navy-800 border border-navy-600 text-white text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-blue-500 transition-colors">
+            <option value="TODAS">Todas as Seguradoras (11/2026)</option>
+            <option value="Amil">Amil</option>
+            <option value="Bradesco">Bradesco</option>
+            <option value="Seguros Unimed">Seguros Unimed</option>
+            <option value="Central Nacional">Central Nacional (Unimed)</option>
+            <option value="SulAmérica">SulAmérica</option>
+            <option value="Odontoprev">Odontoprev</option>
+          </select>
+        </div>
+
+        <!-- Filtro Tipo de Plano -->
+        <div>
+          <label for="filterRamo" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            Tipo de Plano (Ramo)
+          </label>
+          <select id="filterRamo" class="w-full bg-navy-800 border border-navy-600 text-white text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-blue-500 transition-colors">
+            <option value="TODOS">Todos os Planos (Saúde + Dental)</option>
+            <option value="Plano de Saúde">Plano de Saúde</option>
+            <option value="Plano Dental">Plano Dental</option>
+          </select>
+        </div>
+
+        <!-- Busca por Segurado -->
+        <div>
+          <label for="filterBusca" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            Buscar Segurado
+          </label>
+          <input type="text" id="filterBusca" placeholder="Nome do cliente..." class="w-full bg-navy-800 border border-navy-600 text-white placeholder-slate-500 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-blue-500 transition-colors" />
+        </div>
+
+        <!-- Botão Reset -->
+        <div>
+          <button id="btnReset" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm rounded-xl px-4 py-2.5 transition-all shadow-md shadow-blue-950/50 cursor-pointer">
+            Limpar Filtros
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPIs Principais (Totais Dinâmicos) -->
+    <section aria-label="Indicadores Principais" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-8">
+      <!-- Total Comissão -->
+      <div class="bg-navy-800/90 border border-navy-700 rounded-2xl p-5 relative overflow-hidden shadow-md">
+        <div class="absolute top-0 left-0 w-1.5 h-full bg-emerald-500"></div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Comissão Recebida</p>
+        <p id="kpiComissaoTotal" class="text-2xl sm:text-3xl font-extrabold text-white mt-2">R$ 0,00</p>
+        <p id="kpiDocsSub" class="text-xs text-emerald-400 font-medium mt-1.5">0 documentos filtrados</p>
+      </div>
+
+      <!-- Total Planos de Saúde -->
+      <div class="bg-navy-800/90 border border-navy-700 rounded-2xl p-5 relative overflow-hidden shadow-md">
+        <div class="absolute top-0 left-0 w-1.5 h-full bg-blue-500"></div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Planos de Saúde</p>
+        <p id="kpiSaudeTotal" class="text-2xl sm:text-3xl font-extrabold text-white mt-2">R$ 0,00</p>
+        <p id="kpiSaudeSub" class="text-xs text-blue-400 font-medium mt-1.5">0,0% do total recebido</p>
+      </div>
+
+      <!-- Total Planos Dental -->
+      <div class="bg-navy-800/90 border border-navy-700 rounded-2xl p-5 relative overflow-hidden shadow-md">
+        <div class="absolute top-0 left-0 w-1.5 h-full bg-cyan-400"></div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Planos Dental</p>
+        <p id="kpiDentalTotal" class="text-2xl sm:text-3xl font-extrabold text-white mt-2">R$ 0,00</p>
+        <p id="kpiDentalSub" class="text-xs text-cyan-400 font-medium mt-1.5">0,0% do total recebido</p>
+      </div>
+
+      <!-- Total Prêmio Líquido -->
+      <div class="bg-navy-800/90 border border-navy-700 rounded-2xl p-5 relative overflow-hidden shadow-md">
+        <div class="absolute top-0 left-0 w-1.5 h-full bg-indigo-500"></div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Prêmio Líquido Recebido</p>
+        <p id="kpiPremioTotal" class="text-2xl sm:text-3xl font-extrabold text-white mt-2">R$ 0,00</p>
+        <p id="kpiTicketSub" class="text-xs text-indigo-400 font-medium mt-1.5">Comissão média: 0,00%</p>
+      </div>
+    </section>
+
+    <!-- Cards Interativos por Seguradora -->
+    <section aria-label="Cards por Seguradora" class="mb-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-lg font-bold text-white">Recebimentos por Seguradora</h2>
+          <p class="text-xs text-slate-400">Clique sobre qualquer card abaixo para filtrar o dashboard pela seguradora selecionada</p>
+        </div>
+        <span class="text-xs font-medium text-slate-400 bg-navy-900 border border-navy-700 px-3 py-1 rounded-lg self-start sm:self-auto">
+          6 Operadoras Ativas em 11/2026
+        </span>
+      </div>
+
+      <div id="insurerCardsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+        <!-- Cards injetados via JavaScript -->
+      </div>
+    </section>
+
+    <!-- Seção de Gráficos Executivos -->
+    <section aria-label="Gráficos de Análise" class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-8">
+      <!-- Gráfico de Barras Empilhadas -->
+      <div class="lg:col-span-5 bg-navy-800/90 border border-navy-700 rounded-2xl p-5 shadow-md">
+        <div class="mb-4">
+          <h3 class="text-sm font-bold text-white">Comissão por Seguradora (Saúde vs. Dental)</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Comparativo em R$ por operadora</p>
+        </div>
+        <div class="relative h-72 w-full">
+          <canvas id="barChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Gráfico de Rosca (Participação Saúde vs Dental) -->
+      <div class="lg:col-span-3 bg-navy-800/90 border border-navy-700 rounded-2xl p-5 shadow-md">
+        <div class="mb-4">
+          <h3 class="text-sm font-bold text-white">Mix de Carteira por Ramo</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Proporção Saúde vs. Dental</p>
+        </div>
+        <div class="relative h-72 w-full">
+          <canvas id="donutChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Gráfico de Evolução Diária -->
+      <div class="lg:col-span-4 bg-navy-800/90 border border-navy-700 rounded-2xl p-5 shadow-md">
+        <div class="mb-4">
+          <h3 class="text-sm font-bold text-white">Fluxo de Recebimentos (Nov/2026)</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Comissão diária acumulada por data de baixa</p>
+        </div>
+        <div class="relative h-72 w-full">
+          <canvas id="timelineChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabela Analítica Consolidada -->
+    <section aria-label="Detalhamento de Clientes" class="bg-navy-800/90 border border-navy-700 rounded-2xl p-5 shadow-md">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
+        <div>
+          <h3 class="text-base font-bold text-white">Detalhamento de Recebimentos por Segurado</h3>
+          <p id="tableSubtitle" class="text-xs text-slate-400 mt-0.5">
+            Clientes com múltiplos recebimentos dentro do filtro selecionado são somados automaticamente.
+          </p>
+        </div>
+
+        <div class="inline-flex rounded-xl bg-navy-900 p-1 border border-navy-700 self-start">
+          <button id="btnGroupClient" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition-all cursor-pointer">
+            Agrupado por Cliente (Soma)
+          </button>
+          <button id="btnRawRows" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all cursor-pointer">
+            Parcelas Individuais
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-navy-700">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead id="tableHead" class="bg-navy-900 text-slate-400 text-xs uppercase tracking-wider border-b border-navy-700"></thead>
+          <tbody id="tableBody" class="divide-y divide-navy-700/70"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. BASE DE DADOS AUDITADA (57 DOCUMENTOS DO PDF Batimento_Geral_11.2026)
+    // =========================================================================
+    const rawData = [
+      // Página 2 (25 registros)
+      { data: '04/11/2026', extrato: 'EXT 04.11.2026', prop: '183', apolice: '1193689', segurado: 'SANDRA DE CASSIA NERY DOS SANT', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'BRADESCO SAÚ', parc: '8/1', pl: 3012.50, perc: 2.00, com: 60.25 },
+      { data: '05/11/2026', extrato: 'EXT 05.11.2026', prop: '10', apolice: '886701/1', segurado: 'ALTUS REPRESENTACOES LTDA', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'BRADESCO SAÚ', parc: '61/1', pl: 3299.50, perc: 2.00, com: 65.99 },
+      { data: '05/11/2026', extrato: 'EXT 05.11.2026', prop: '8', apolice: '628303/04', segurado: 'PHASES SOLUCOES AMBIENTAIS LTD', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'BRADESCO SAÚ', parc: '94/1', pl: 4235.50, perc: 2.00, com: 84.71 },
+      { data: '06/11/2026', extrato: 'EXT 06.11.2026', prop: '227', apolice: '1164239', segurado: 'AGAPE TRANSPORTES LTDA', ramoRaw: 'DENTAL', ciaRaw: 'ODONTOPREV', parc: '1/1', pl: 78.00, perc: 2.00, com: 1.56 },
+      { data: '06/11/2026', extrato: 'EXT 06.11.2026', prop: '50', apolice: '840YL 0', segurado: 'ARA GUINCHO SERVICOS LTDA', ramoRaw: 'PLANO DE SAÚDE', ciaRaw: 'SUL AMERICA', parc: '2/1', pl: 3380.00, perc: 2.00, com: 67.60 },
+      { data: '06/11/2026', extrato: 'EXT 06.11.2026', prop: '19', apolice: '19951', segurado: 'BYE PET CREMACAO DE PEQUENOS A', ramoRaw: 'PLANO DE SAÚDE', ciaRaw: 'SUL AMERICA', parc: '2/1', pl: 3311.50, perc: 2.00, com: 66.23 },
+      { data: '06/11/2026', extrato: 'EXT 06.11.2026', prop: '228', apolice: '611502', segurado: 'VIA URBANA GESTAO E COMUNICACA', ramoRaw: 'DENTAL', ciaRaw: 'ODONTOPREV', parc: '1/1', pl: 108.50, perc: 2.00, com: 2.17 },
+      { data: '10/11/2026', extrato: 'EXT_10.11.2026', prop: '21', apolice: '19940', segurado: 'ANTONIO JOSE DE MACHADO RAMALH', ramoRaw: 'PLANO DE SAÚDE', ciaRaw: 'SUL AMERICA', parc: '2/1', pl: 3479.50, perc: 2.00, com: 69.59 },
+      { data: '10/11/2026', extrato: 'EXT_10.11.2026', prop: '184', apolice: '20056', segurado: 'COV CENTRAL DE VENDAS LTDA', ramoRaw: 'PLANO DE SAÚDE', ciaRaw: 'SUL AMERICA', parc: '2/1', pl: 3260.50, perc: 2.00, com: 65.21 },
+      { data: '11/11/2026', extrato: 'EXT_11.11.2026', prop: '9', apolice: '695540', segurado: 'SOMNIUM COMERCIO DE CONFECCOES', ramoRaw: 'PLANO DE SAÚDE', ciaRaw: 'BRADESCO SAÚ', parc: '78/1', pl: 3673.00, perc: 2.00, com: 73.46 },
+      { data: '12/11/2026', extrato: 'EXT_12.11.2026', prop: '7', apolice: '611501', segurado: 'VIA URBANA GESTAO E COMUNICACA', ramoRaw: 'PLANO DE SAÚDE', ciaRaw: 'BRADESCO SAÚ', parc: '94/1', pl: 4639.00, perc: 2.00, com: 92.78 },
+      { data: '16/11/2026', extrato: 'EXT_16.11.2026', prop: '237', apolice: '1237501', segurado: 'KELMANI DE LEMOS LORDELLO', ramoRaw: 'PLANO DE SAÚDE', ciaRaw: 'BRADESCO SAÚ', parc: '4/1', pl: 0.00, perc: 0.00, com: 0.38 },
+      { data: '16/11/2026', extrato: 'EXT_16.11.2026', prop: '237', apolice: '1237501', segurado: 'KELMANI DE LEMOS LORDELLO', ramoRaw: 'PLANO DE SAÚDE', ciaRaw: 'BRADESCO SAÚ', parc: '4/1', pl: 3832.95, perc: 9.50, com: 364.13 },
+      { data: '18/11/2026', extrato: 'EXT 18.11.2026', prop: '4', apolice: '1164238', segurado: 'AGAPE TRANSPORTES LTDA', ramoRaw: 'PLANO DE SAÚDE', ciaRaw: 'BRADESCO SAÚ', parc: '3/1', pl: 3369.00, perc: 2.00, com: 67.38 },
+      { data: '18/11/2026', extrato: 'EXT 18.11.2026', prop: '209', apolice: '1249982', segurado: 'DEEP SEA ENG LTDA', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'BRADESCO SAÚ', parc: '3/1', pl: 1898.98, perc: 97.50, com: 1851.51 },
+      { data: '18/11/2026', extrato: 'EXT 18.11.2026', prop: '209', apolice: '1249982', segurado: 'DEEP SEA ENG LTDA', ramoRaw: 'PLANO DE SAÚDE', ciaRaw: 'BRADESCO SAÚ', parc: '3/1', pl: 0.00, perc: 0.00, com: 0.19 },
+      { data: '19/11/2026', extrato: 'EXT_19.11.2026', prop: '221', apolice: '9152849', segurado: 'IVONETE PEREIRA GAMA ROMANO', ramoRaw: 'PLANO DE SAÚDE', ciaRaw: 'UNIMED SEGUR', parc: '2/1', pl: 1108.57, perc: 100.00, com: 1108.57 },
+      { data: '23/11/2026', extrato: 'EXT 23.11.2026', prop: '5', apolice: '579131', segurado: 'ARM INVESTIMENTOS E ASSESSORIA', ramoRaw: 'PLANO DE SAÚDE', ciaRaw: 'BRADESCO SAÚ', parc: '109/1', pl: 3971.00, perc: 2.00, com: 79.42 },
+      { data: '24/11/2026', extrato: 'EXT 24.11.2026', prop: '239', apolice: '-', segurado: 'MARIA DA CONCEICAO DO ESPIRITO', ramoRaw: 'DENTAL', ciaRaw: 'ODONTOPREV', parc: '1/1', pl: 173.60, perc: 5.00, com: 8.68 },
+      { data: '24/11/2026', extrato: 'EXT 24.11.2026', prop: '25', apolice: '19954', segurado: 'PARTNERS R LTDA', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'SUL AMERICA', parc: '2/1', pl: 7629.50, perc: 2.00, com: 152.59 },
+      { data: '24/11/2026', extrato: 'EXT 24.11.2026', prop: '27', apolice: '20019', segurado: 'SCAM COMERCIO E SERVICOS LTDA', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'SUL AMERICA', parc: '2/1', pl: 4212.50, perc: 2.00, com: 84.25 },
+      { data: '24/11/2026', extrato: 'EXT 24.11.2026', prop: '228', apolice: '611502', segurado: 'VIA URBANA GESTAO E COMUNICACA', ramoRaw: 'DENTALEV', ciaRaw: 'ODONTOPREV', parc: '2/1', pl: 108.50, perc: 2.00, com: 2.17 },
+      { data: '25/11/2026', extrato: 'EXT.25.11.2026', prop: '60', apolice: '60244', segurado: 'FOSS CONSULTORIA LTDA', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'AMIL SEGUROS', parc: '37/1', pl: 1632.50, perc: 2.00, com: 32.65 },
+      { data: '25/11/2026', extrato: 'EXT_25.11.2026', prop: '24', apolice: '19791', segurado: 'OSM-ORG,SIST, METODOS E REPRESE', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'SUL AMERICA', parc: '2/1', pl: 3482.00, perc: 2.00, com: 69.64 },
+      { data: '25/11/2026', extrato: 'EXT_25.11.2026', prop: '235', apolice: '451111', segurado: 'PARTNERS R LTDA', ramoRaw: 'DENTAL', ciaRaw: 'SUL AMERICA', parc: '1/1', pl: 121.50, perc: 2.00, com: 2.43 },
+
+      // Página 3 (24 registros)
+      { data: '25/11/2026', extrato: 'EXT 25.11.2026', prop: '35', apolice: '1903055000', segurado: 'SUBLIME MOVEIS LTDA', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'AMIL SEGUROS', parc: '3/1', pl: 4801.00, perc: 2.00, com: 96.02 },
+      { data: '25/11/2026', extrato: 'EXT_25.11.2026', prop: '207', apolice: '1231625', segurado: 'TMY SOLUCOES INDUSTRIAIS', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'BRADESCO SAÚ', parc: '4/1', pl: 2711.50, perc: 2.00, com: 54.23 },
+      { data: '26/11/2026', extrato: 'EXT_NATUSEG_26.11.2026', prop: '47', apolice: '85578', segurado: '4A ADMINISTRADORA DE IMOVEIS L', ramoRaw: 'PLANO DE SAÚDE', ciaRaw: 'UNIMED NACIO', parc: '1/1', pl: 10372.50, perc: 2.00, com: 207.45 },
+      { data: '26/11/2026', extrato: 'EXT_NATUSEG_26.11.2026', prop: '47', apolice: '85578', segurado: '4A ADMINISTRADORA DE IMOVEIS L', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'UNIMED NACIO', parc: '2/1', pl: 10372.50, perc: 2.00, com: 207.45 },
+      { data: '26/11/2026', extrato: 'EXT_26.11.2026', prop: '54', apolice: '2228308000', segurado: 'CLINICA DE MASTOLOGIA SALVADOR', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'AMIL SEGUROS', parc: '3/1', pl: 4298.00, perc: 2.00, com: 85.96 },
+      { data: '26/11/2026', extrato: 'EXT_26.11.2026', prop: '219', apolice: '1107270', segurado: 'CRIAR CONSULTORIA EMPRESARIAL', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'AMIL SEGUROS', parc: '74/1', pl: 15317.00, perc: 2.00, com: 306.34 },
+      { data: '26/11/2026', extrato: 'EXT_26.11.2026', prop: '30', apolice: '2430094000', segurado: 'ESTABILIZE - SERVICOS DE FISIO', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'AMIL SEGUROS', parc: '3/1', pl: 2480.50, perc: 2.00, com: 49.61 },
+      { data: '26/11/2026', extrato: 'EXT_26.11.2026', prop: '225', apolice: '2354308', segurado: 'GC REPRESENTACAO LTDA', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'AMIL SEGUROS', parc: '7/1', pl: 1925.00, perc: 2.00, com: 38.50 },
+      { data: '26/11/2026', extrato: 'EXT_26.11.2026', prop: '224', apolice: '2221002', segurado: 'JMGD LTDA', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'AMIL SEGUROS', parc: '11/1', pl: 481.50, perc: 2.00, com: 9.63 },
+      { data: '26/11/2026', extrato: 'EXT_26.11.2026', prop: '220', apolice: '2408534', segurado: 'LEILA SOUSA VIEIRA DA FONSECA', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'AMIL SEGUROS', parc: '5/1', pl: 1895.50, perc: 2.00, com: 37.91 },
+      { data: '26/11/2026', extrato: 'EXT_26.11.2026', prop: '238', apolice: '2454808', segurado: 'LINHARES TAVARES SERVICOS LTDA', ramoRaw: 'PLANO DE SAÚDE', ciaRaw: 'AMIL SEGUROS', parc: '3/1', pl: 2433.09, perc: 49.98, com: 1216.06 },
+      { data: '26/11/2026', extrato: 'EXT 26.11.2026', prop: '222', apolice: '2355084', segurado: 'MG CONSULTORIA LTDA', ramoRaw: 'PLANO DE SAÚDE', ciaRaw: 'AMIL SEGUROS', parc: '7/1', pl: 3391.00, perc: 2.00, com: 67.82 },
+      { data: '26/11/2026', extrato: 'EXT_26.11.2026', prop: '243', apolice: '197390411', segurado: 'MCM SRVICOS DE ENGENHARIA LTDA', ramoRaw: 'DENTAL', ciaRaw: 'AMIL SEGUROS', parc: '1/1', pl: 49.50, perc: 99.96, com: 49.48 },
+      { data: '26/11/2026', extrato: 'EXT_26.11.2026', prop: '56', apolice: '1870994000', segurado: 'MPF ORGANIZACOES CONTABEIS LTD', ramoRaw: 'PLANO DE SAÚDE', ciaRaw: 'AMIL SEGUROS', parc: '3/1', pl: 5314.00, perc: 2.00, com: 106.28 },
+      { data: '26/11/2026', extrato: 'EXT_26.11.2026', prop: '233', apolice: '1557531', segurado: 'IMPF ORGANIZACOES CONTABEIS LTD', ramoRaw: 'DENTAL', ciaRaw: 'AMIL SEGUROS', parc: '46/1', pl: 177.00, perc: 2.00, com: 3.54 },
+      { data: '26/11/2026', extrato: 'EXT_26.11.2026', prop: '33', apolice: '1942885000', segurado: 'NEUROTRAT - FISIOTERAPIA NEURO', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'AMIL SEGUROS', parc: '3/1', pl: 2383.50, perc: 2.00, com: 47.67 },
+      { data: '26/11/2026', extrato: 'EXT_NATUSEG_26.11.2026', prop: '42', apolice: '74863', segurado: 'NEUROTRAT - FISIOTERAPIA NEURO', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'UNIMED NACIO', parc: '1/1', pl: 2600.00, perc: 2.00, com: 52.00 },
+      { data: '26/11/2026', extrato: 'EXT_26.11.2026', prop: '34', apolice: '1671606000', segurado: 'PE BRANCO COMERCIO E SERVICOS', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'AMIL SEGUROS', parc: '64/1', pl: 9773.50, perc: 2.00, com: 195.47 },
+      { data: '26/11/2026', extrato: 'EXT_26.11.2026', prop: '57', apolice: '1582754000', segurado: 'TEMIS PROJETOS DE MEIO AMBIENT', ramoRaw: 'PLANO DE SAÚDE', ciaRaw: 'AMIL SEGUROS', parc: '69/1', pl: 27560.00, perc: 2.00, com: 551.20 },
+      { data: '27/11/2026', extrato: 'EXT_27.11.2026', prop: '227', apolice: '1164239', segurado: 'AGAPE TRANSPORTES LTDA', ramoRaw: 'DENTAL', ciaRaw: 'ODONTOPREV', parc: '2/1', pl: 78.00, perc: 2.00, com: 1.56 },
+      { data: '27/11/2026', extrato: 'EXT_27.11.2026', prop: '242', apolice: '1272444', segurado: 'ANDERSON COSTA DOS SANTOS', ramoRaw: 'PLANO DE SAÚDE', ciaRaw: 'BRADESCO SAÚ', parc: '1/1', pl: 2153.67, perc: 97.50, com: 2099.83 },
+      { data: '27/11/2026', extrato: 'EXT_27.11.2026', prop: '203', apolice: '103711', segurado: 'ANIDIA ROSA VIRGENS DA FONSECA', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'UNIMED NACIO', parc: '65/1', pl: 5035.20, perc: 2.50, com: 125.88 },
+      { data: '27/11/2026', extrato: 'EXT_27.11.2026', prop: '202', apolice: '105643', segurado: 'CLINICA FOMD ODONTOLOGIA LTDA', ramoRaw: 'PLANO DE SAÚDE', ciaRaw: 'UNIMED NACIO', parc: '65/1', pl: 1994.40, perc: 2.50, com: 49.86 },
+      { data: '27/11/2026', extrato: 'EXT_27.11.2026', prop: '229', apolice: '1249983', segurado: 'DEEP SEA ENG LTDA', ramoRaw: 'DENTAL', ciaRaw: 'ODONTOPREV', parc: '3/1', pl: 83.70, perc: 97.50, com: 81.61 },
+      { data: '27/11/2026', extrato: 'EXT_27.11.2026', prop: '40', apolice: '94402', segurado: 'GO QUIROPRAXIA LTDA', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'UNIMED NACIO', parc: '67/1', pl: 2380.80, perc: 2.50, com: 59.52 },
+
+      // Página 4 (8 registros)
+      { data: '27/11/2026', extrato: 'EXT_27.11.2026', prop: '6', apolice: '333109/1', segurado: 'LUMO ENGENHARIA LTDA EPP', ramoRaw: 'PLANO DE SAÚDE', ciaRaw: 'BRADESCO SAÚ', parc: '1/1', pl: 12872.00, perc: 2.00, com: 257.44 },
+      { data: '27/11/2026', extrato: 'EXT_27.11.2026', prop: '231', apolice: '163150', segurado: 'NERY SERVICOS ODONTOLOGICOS LT', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'UNIMED NACIO', parc: '47/1', pl: 1682.00, perc: 2.50, com: 42.05 },
+      { data: '27/11/2026', extrato: 'EXT_27.11.2026', prop: '231', apolice: '163150', segurado: 'NERY SERVICOS ODONTOLOGICOS LT', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'UNIMED NACIO', parc: '48/1', pl: 1682.00, perc: 2.50, com: 42.05 },
+      { data: '30/11/2026', extrato: 'EXT_30.11.2026', prop: '244', apolice: '1272445', segurado: 'ANDERSON COSTA DOS SANTOS', ramoRaw: 'DENTAL', ciaRaw: 'ODONTOPREV', parc: '1/1', pl: 66.40, perc: 97.50, com: 64.74 },
+      { data: '30/11/2026', extrato: 'EXT.30.11.2026', prop: '236', apolice: '2444166', segurado: 'INTERCONTROL PROJETOS E SERVIC', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'AMIL SEGUROS', parc: '2/1', pl: 2933.22, perc: 99.96, com: 2932.05 },
+      { data: '30/11/2026', extrato: 'EXT.30.11.2026', prop: '208', apolice: '2455323', segurado: 'LUANA CARIBE SERVICOS MEDICOS', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'AMIL SEGUROS', parc: '3/1', pl: 2160.22, perc: 49.98, com: 1079.68 },
+      { data: '30/11/2026', extrato: 'EXT.30.11.2026', prop: '216', apolice: '5064213', segurado: 'MCM SRVICOS DE ENGENHARIA LTDA', ramoRaw: 'PLANO DE SAUDE', ciaRaw: 'AMIL SEGUROS', parc: '2/1', pl: 1585.19, perc: 99.96, com: 1584.56 }
+    ];
+
+    // =========================================================================
+    // 2. NORMALIZAÇÃO E REGRAS DE NEGÓCIO
+    // - Natuseg: Exclusivamente registros sob extrato "EXT_NATUSEG_26.11.2026"
+    // - GeP: Todos os demais registros
+    // - Seguros Unimed: UNIMED SEGUR / IVONETE PEREIRA GAMA ROMANO
+    // - Central Nacional: Demais registros UNIMED NACIO
+    // =========================================================================
+    const normalizedData = rawData.map(item => {
+      let seguradora = 'Outros';
+      if (item.ciaRaw.includes('AMIL')) seguradora = 'Amil';
+      else if (item.ciaRaw.includes('BRADESCO')) seguradora = 'Bradesco';
+      else if (item.ciaRaw.includes('UNIMED SEGUR') || item.segurado.trim() === 'IVONETE PEREIRA GAMA ROMANO') seguradora = 'Seguros Unimed';
+      else if (item.ciaRaw.includes('UNIMED')) seguradora = 'Central Nacional';
+      else if (item.ciaRaw.includes('SUL AMERICA')) seguradora = 'SulAmérica';
+      else if (item.ciaRaw.includes('ODONTOPREV')) seguradora = 'Odontoprev';
+
+      const ramo = item.ramoRaw.toUpperCase().includes('DENTAL') ? 'Plano Dental' : 'Plano de Saúde';
+      const corretora = item.extrato.trim() === 'EXT_NATUSEG_26.11.2026' ? 'Natuseg' : 'GeP';
+
+      return {
+        ...item,
+        seguradora,
+        ramo,
+        corretora
+      };
+    });
+
+    const INSURERS_ORDER = ['Amil', 'Bradesco', 'Seguros Unimed', 'Central Nacional', 'SulAmérica', 'Odontoprev'];
+
+    // Estado reativo dos filtros
+    let state = {
+      corretora: 'TODAS',
+      seguradora: 'TODAS',
+      ramo: 'TODOS',
+      busca: '',
+      groupByClient: true
+    };
+
+    let barChartInstance = null;
+    let donutChartInstance = null;
+    let timelineChartInstance = null;
+
+    // Utilitário de Formatação Monetária BRL
+    function formatBRL(value) {
+      return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    // Filtragem principal
+    function getFilteredData() {
+      return normalizedData.filter(d => {
+        if (state.corretora !== 'TODAS' && d.corretora !== state.corretora) return false;
+        if (state.seguradora !== 'TODAS' && d.seguradora !== state.seguradora) return false;
+        if (state.ramo !== 'TODOS' && d.ramo !== state.ramo) return false;
+        if (state.busca && !d.segurado.toLowerCase().includes(state.busca.toLowerCase())) return false;
+        return true;
+      });
+    }
+
+    // Filtragem para os cards das 5 seguradoras (mantém todas visíveis para comparação, respeitando Corretora, Ramo e Busca)
+    function getDataForInsurerCards() {
+      return normalizedData.filter(d => {
+        if (state.corretora !== 'TODAS' && d.corretora !== state.corretora) return false;
+        if (state.ramo !== 'TODOS' && d.ramo !== state.ramo) return false;
+        if (state.busca && !d.segurado.toLowerCase().includes(state.busca.toLowerCase())) return false;
+        return true;
+      });
+    }
+
+    // =========================================================================
+    // 3. RENDERIZAÇÃO DO DASHBOARD
+    // =========================================================================
+    function renderDashboard() {
+      try {
+        const filtered = getFilteredData();
+        const cardsData = getDataForInsurerCards();
+
+        // 1. Atualização dos KPIs
+        const totalComissao = filtered.reduce((acc, item) => acc + item.com, 0);
+        const totalPremio = filtered.reduce((acc, item) => acc + item.pl, 0);
+        const totalSaude = filtered.filter(i => i.ramo === 'Plano de Saúde').reduce((acc, i) => acc + i.com, 0);
+        const totalDental = filtered.filter(i => i.ramo === 'Plano Dental').reduce((acc, i) => acc + i.com, 0);
+
+        const pctSaude = totalComissao > 0 ? ((totalSaude / totalComissao) * 100).toFixed(1) : '0.0';
+        const pctDental = totalComissao > 0 ? ((totalDental / totalComissao) * 100).toFixed(1) : '0.0';
+        const mediaCom = totalPremio > 0 ? ((totalComissao / totalPremio) * 100).toFixed(2) : '0.00';
+
+        document.getElementById('kpiComissaoTotal').textContent = formatBRL(totalComissao);
+        document.getElementById('kpiDocsSub').textContent = `${filtered.length} documentos encontrados`;
+
+        document.getElementById('kpiSaudeTotal').textContent = formatBRL(totalSaude);
+        document.getElementById('kpiSaudeSub').textContent = `${pctSaude}% do total recebido`;
+
+        document.getElementById('kpiDentalTotal').textContent = formatBRL(totalDental);
+        document.getElementById('kpiDentalSub').textContent = `${pctDental}% do total recebido`;
+
+        document.getElementById('kpiPremioTotal').textContent = formatBRL(totalPremio);
+        document.getElementById('kpiTicketSub').textContent = `Taxa efetiva média: ${mediaCom}%`;
+
+        document.getElementById('auditBadge').textContent =
+          `Filtro Ativo: ${filtered.length} Docs | Comissão: ${formatBRL(totalComissao)}`;
+
+        // 2. Renderização dos Cards por Seguradora
+        const cardsContainer = document.getElementById('insurerCardsContainer');
+        cardsContainer.innerHTML = '';
+        const totalBaseCards = cardsData.reduce((acc, i) => acc + i.com, 0);
+
+        INSURERS_ORDER.forEach(insurer => {
+          const items = cardsData.filter(i => i.seguradora === insurer);
+          const sumTotal = items.reduce((acc, i) => acc + i.com, 0);
+          const sumSaude = items.filter(i => i.ramo === 'Plano de Saúde').reduce((acc, i) => acc + i.com, 0);
+          const sumDental = items.filter(i => i.ramo === 'Plano Dental').reduce((acc, i) => acc + i.com, 0);
+          const share = totalBaseCards > 0 ? ((sumTotal / totalBaseCards) * 100).toFixed(1) : '0.0';
+
+          const isSelected = state.seguradora === insurer;
+          const card = document.createElement('div');
+          card.className = `rounded-2xl p-5 cursor-pointer transition-all duration-200 border ${
+            isSelected
+              ? 'bg-navy-700 border-cyan-400 ring-2 ring-cyan-400/30 -translate-y-1 shadow-lg shadow-cyan-950/30'
+              : 'bg-navy-800/90 border-navy-700 hover:bg-navy-700/70 hover:border-blue-500/60 hover:-translate-y-0.5 shadow-md'
+          }`;
+
+          card.onclick = () => {
+            state.seguradora = isSelected ? 'TODAS' : insurer;
+            document.getElementById('filterSeguradora').value = state.seguradora;
+            renderDashboard();
+          };
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="font-bold text-sm text-white truncate">${insurer}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/20">
+                ${share}% • ${items.length} docs
+              </span>
+            </div>
+            <div class="text-xl sm:text-2xl font-extrabold text-emerald-400 mb-3">
+              ${formatBRL(sumTotal)}
+            </div>
+            <div class="space-y-1.5 pt-3 border-t border-navy-700 text-xs">
+              <div class="flex justify-between items-center text-slate-400">
+                <span>Plano de Saúde:</span>
+                <strong class="text-slate-100 font-semibold">${formatBRL(sumSaude)}</strong>
+              </div>
+              <div class="flex justify-between items-center text-slate-400">
+                <span>Plano Dental:</span>
+                <strong class="text-cyan-300 font-semibold">${formatBRL(sumDental)}</strong>
+              </div>
+            </div>
+          `;
+          cardsContainer.appendChild(card);
+        });
+
+        // 3. Atualização dos Gráficos
+        updateCharts(filtered, totalSaude, totalDental);
+
+        // 4. Atualização da Tabela
+        renderTable(filtered);
+      } catch (err) {
+        console.error('Erro ao atualizar dashboard:', err);
+      }
+    }
+
+    // =========================================================================
+    // 4. GRÁFICOS INTERATIVOS (CHART.JS)
+    // =========================================================================
+    function updateCharts(filtered, totalSaude, totalDental) {
+      // Dados por Seguradora
+      const saudeByInsurer = INSURERS_ORDER.map(ins =>
+        filtered.filter(i => i.seguradora === ins && i.ramo === 'Plano de Saúde').reduce((a, b) => a + b.com, 0)
+      );
+      const dentalByInsurer = INSURERS_ORDER.map(ins =>
+        filtered.filter(i => i.seguradora === ins && i.ramo === 'Plano Dental').reduce((a, b) => a + b.com, 0)
+      );
+
+      // Gráfico 1: Barras Empilhadas por Seguradora
+      const ctxBar = document.getElementById('barChart').getContext('2d');
+      if (barChartInstance) barChartInstance.destroy();
+
+      barChartInstance = new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+          labels: INSURERS_ORDER,
+          datasets: [
+            {
+              label: 'Plano de Saúde',
+              data: saudeByInsurer,
+              backgroundColor: '#3b82f6',
+              borderRadius: 6
+            },
+            {
+              label: 'Plano Dental',
+              data: dentalByInsurer,
+              backgroundColor: '#22d3ee',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { color: '#cbd5e1', font: { size: 11, family: 'Inter' }, boxWidth: 12 }
+            },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.dataset.label}: ${formatBRL(ctx.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              ticks: { color: '#94a3b8', font: { size: 11 } },
+              grid: { display: false }
+            },
+            y: {
+              stacked: true,
+              ticks: {
+                color: '#94a3b8',
+                font: { size: 11 },
+                callback: val => 'R$ ' + val.toLocaleString('pt-BR')
+              },
+              grid: { color: 'rgba(148, 163, 184, 0.1)' }
+            }
+          }
+        }
+      });
+
+      // Gráfico 2: Donut Saúde vs Dental
+      const ctxDonut = document.getElementById('donutChart').getContext('2d');
+      if (donutChartInstance) donutChartInstance.destroy();
+
+      donutChartInstance = new Chart(ctxDonut, {
+        type: 'doughnut',
+        data: {
+          labels: ['Plano de Saúde', 'Plano Dental'],
+          datasets: [
+            {
+              data: [totalSaude, totalDental],
+              backgroundColor: ['#3b82f6', '#22d3ee'],
+              borderColor: '#111d35',
+              borderWidth: 3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: '#cbd5e1', padding: 14, font: { size: 11, family: 'Inter' }, boxWidth: 12 }
+            },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.label}: ${formatBRL(ctx.raw)}`
+              }
+            }
+          }
+        }
+      });
+
+      // Gráfico 3: Evolução Diária de Recebimentos em Novembro/2026
+      const dailyMap = new Map();
+      filtered.forEach(item => {
+        dailyMap.set(item.data, (dailyMap.get(item.data) || 0) + item.com);
+      });
+
+      // Ordenar datas cronologicamente (DD/MM/YYYY)
+      const sortedDates = Array.from(dailyMap.keys()).sort((a, b) => {
+        const [da, ma, ya] = a.split('/');
+        const [db, mb, yb] = b.split('/');
+        return new Date(`${ya}-${ma}-${da}`) - new Date(`${yb}-${mb}-${db}`);
+      });
+
+      const dailyLabels = sortedDates.map(d => d.slice(0, 5)); // DD/MM
+      const dailyValues = sortedDates.map(d => dailyMap.get(d));
+
+      const ctxTimeline = document.getElementById('timelineChart').getContext('2d');
+      if (timelineChartInstance) timelineChartInstance.destroy();
+
+      timelineChartInstance = new Chart(ctxTimeline, {
+        type: 'line',
+        data: {
+          labels: dailyLabels,
+          datasets: [
+            {
+              label: 'Comissão Recebida no Dia',
+              data: dailyValues,
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.15)',
+              borderWidth: 2.5,
+              pointBackgroundColor: '#10b981',
+              pointRadius: 4,
+              fill: true,
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              callbacks: {
+                label: ctx => `Recebido: ${formatBRL(ctx.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#94a3b8', font: { size: 10 } },
+              grid: { display: false }
+            },
+            y: {
+              ticks: {
+                color: '#94a3b8',
+                font: { size: 10 },
+                callback: val => 'R$ ' + val.toLocaleString('pt-BR')
+              },
+              grid: { color: 'rgba(148, 163, 184, 0.1)' }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. TABELA ANALÍTICA (AGRUPADA POR CLIENTE COM SOMA OU DETALHADA)
+    // =========================================================================
+    function renderTable(filtered) {
+      const thead = document.getElementById('tableHead');
+      const tbody = document.getElementById('tableBody');
+      const subtitle = document.getElementById('tableSubtitle');
+
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        thead.innerHTML = '';
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-8 text-center text-slate-400">
+              Nenhum registro encontrado para a combinação de filtros selecionada.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      if (state.groupByClient) {
+        subtitle.textContent = 'Clientes com múltiplos recebimentos dentro do filtro selecionado estão somados automaticamente.';
+        thead.innerHTML = `
+          <tr>
+            <th class="py-3.5 px-4">Segurado / Cliente</th>
+            <th class="py-3.5 px-4">Corretora</th>
+            <th class="py-3.5 px-4">Seguradora(s)</th>
+            <th class="py-3.5 px-4">Ramo(s)</th>
+            <th class="py-3.5 px-4 text-right">Parcelas</th>
+            <th class="py-3.5 px-4 text-right">Prêmio Líquido Total</th>
+            <th class="py-3.5 px-4 text-right">Comissão Total</th>
+          </tr>
+        `;
+
+        // Agrupa por Segurado + Corretora para somar parcelas repetidas
+        const groupedMap = new Map();
+        filtered.forEach(item => {
+          const key = `${item.segurado}__${item.corretora}`;
+          if (!groupedMap.has(key)) {
+            groupedMap.set(key, {
+              segurado: item.segurado,
+              corretora: item.corretora,
+              seguradoras: new Set([item.seguradora]),
+              ramos: new Set([item.ramo]),
+              qtd: 1,
+              pl: item.pl,
+              com: item.com
+            });
+          } else {
+            const existing = groupedMap.get(key);
+            existing.seguradoras.add(item.seguradora);
+            existing.ramos.add(item.ramo);
+            existing.qtd += 1;
+            existing.pl += item.pl;
+            existing.com += item.com;
+          }
+        });
+
+        const sortedClients = Array.from(groupedMap.values()).sort((a, b) => b.com - a.com);
+
+        sortedClients.forEach(c => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-navy-700/40 transition-colors';
+
+          const corretoraBadge = c.corretora === 'Natuseg'
+            ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Natuseg</span>`
+            : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">GeP</span>`;
+
+          const ramosHtml = Array.from(c.ramos).map(r =>
+            r === 'Plano Dental'
+              ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-cyan-500/15 text-cyan-300">Dental</span>`
+              : `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/15 text-emerald-300">Saúde</span>`
+          ).join(' ');
+
+          tr.innerHTML = `
+            <td class="py-3.5 px-4 font-semibold text-white">${c.segurado}</td>
+            <td class="py-3.5 px-4">${corretoraBadge}</td>
+            <td class="py-3.5 px-4 text-slate-300">${Array.from(c.seguradoras).join(', ')}</td>
+            <td class="py-3.5 px-4 space-x-1">${ramosHtml}</td>
+            <td class="py-3.5 px-4 text-right text-slate-300 font-medium">${c.qtd}</td>
+            <td class="py-3.5 px-4 text-right text-slate-300">${formatBRL(c.pl)}</td>
+            <td class="py-3.5 px-4 text-right font-bold text-emerald-400">${formatBRL(c.com)}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } else {
+        subtitle.textContent = 'Exibindo todos os lançamentos individuais extraídos do relatório SGCOR RR01.';
+        thead.innerHTML = `
+          <tr>
+            <th class="py-3.5 px-4">Data</th>
+            <th class="py-3.5 px-4">Extrato</th>
+            <th class="py-3.5 px-4">Segurado</th>
+            <th class="py-3.5 px-4">Corretora</th>
+            <th class="py-3.5 px-4">Seguradora</th>
+            <th class="py-3.5 px-4">Ramo</th>
+            <th class="py-3.5 px-4">Apólice / Parc.</th>
+            <th class="py-3.5 px-4 text-right">Prêmio Líquido</th>
+            <th class="py-3.5 px-4 text-right">% Com.</th>
+            <th class="py-3.5 px-4 text-right">Comissão</th>
+          </tr>
+        `;
+
+        filtered.forEach(item => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-navy-700/40 transition-colors';
+
+          const corretoraBadge = item.corretora === 'Natuseg'
+            ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Natuseg</span>`
+            : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">GeP</span>`;
+
+          const ramoBadge = item.ramo === 'Plano Dental'
+            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-cyan-500/15 text-cyan-300">Dental</span>`
+            : `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/15 text-emerald-300">Saúde</span>`;
+
+          tr.innerHTML = `
+            <td class="py-3 px-4 text-slate-300 whitespace-nowrap">${item.data}</td>
+            <td class="py-3 px-4 text-xs font-mono text-slate-400 whitespace-nowrap">${item.extrato}</td>
+            <td class="py-3 px-4 font-semibold text-white">${item.segurado}</td>
+            <td class="py-3 px-4">${corretoraBadge}</td>
+            <td class="py-3 px-4 text-slate-300">${item.seguradora}</td>
+            <td class="py-3 px-4">${ramoBadge}</td>
+            <td class="py-3 px-4 text-slate-400 text-xs whitespace-nowrap">${item.apolice} (${item.parc})</td>
+            <td class="py-3 px-4 text-right text-slate-300 whitespace-nowrap">${formatBRL(item.pl)}</td>
+            <td class="py-3 px-4 text-right text-slate-400 whitespace-nowrap">${item.perc.toFixed(2).replace('.', ',')}%</td>
+            <td class="py-3 px-4 text-right font-bold text-emerald-400 whitespace-nowrap">${formatBRL(item.com)}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+    }
+
+    // =========================================================================
+    // 6. EXPORTAÇÃO CSV E EVENTOS DE INTERAÇÃO
+    // =========================================================================
+    document.getElementById('btnExportCSV').addEventListener('click', () => {
+      const filtered = getFilteredData();
+      const headers = ['Data', 'Extrato', 'Corretora', 'Segurado', 'Seguradora', 'Ramo', 'Apolice', 'Parcela', 'Premio_Liquido', 'Percentual_Comissao', 'Comissao_Recebida'];
+      const rows = filtered.map(r => [
+        r.data,
+        r.extrato,
+        r.corretora,
+        `"${r.segurado}"`,
+        r.seguradora,
+        r.ramo,
+        r.apolice,
+        r.parc,
+        r.pl.toFixed(2).replace('.', ','),
+        r.perc.toFixed(2).replace('.', ','),
+        r.com.toFixed(2).replace('.', ',')
+      ]);
+
+      const csvContent = '\uFEFF' + [headers.join(';'), ...rows.map(e => e.join(';'))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Batimento_11_2026_${state.corretora}_${state.seguradora}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('filterCorretora').addEventListener('change', e => {
+      state.corretora = e.target.value;
+      renderDashboard();
+    });
+
+    document.getElementById('filterSeguradora').addEventListener('change', e => {
+      state.seguradora = e.target.value;
+      renderDashboard();
+    });
+
+    document.getElementById('filterRamo').addEventListener('change', e => {
+      state.ramo = e.target.value;
+      renderDashboard();
+    });
+
+    document.getElementById('filterBusca').addEventListener('input', e => {
+      state.busca = e.target.value;
+      renderDashboard();
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      state = {
+        corretora: 'TODAS',
+        seguradora: 'TODAS',
+        ramo: 'TODOS',
+        busca: '',
+        groupByClient: state.groupByClient
+      };
+      document.getElementById('filterCorretora').value = 'TODAS';
+      document.getElementById('filterSeguradora').value = 'TODAS';
+      document.getElementById('filterRamo').value = 'TODOS';
+      document.getElementById('filterBusca').value = '';
+      renderDashboard();
+    });
+
+    document.getElementById('btnGroupClient').addEventListener('click', () => {
+      state.groupByClient = true;
+      document.getElementById('btnGroupClient').className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition-all cursor-pointer';
+      document.getElementById('btnRawRows').className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all cursor-pointer';
+      renderDashboard();
+    });
+
+    document.getElementById('btnRawRows').addEventListener('click', () => {
+      state.groupByClient = false;
+      document.getElementById('btnRawRows').className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white transition-all cursor-pointer';
+      document.getElementById('btnGroupClient').className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all cursor-pointer';
+      renderDashboard();
+    });
+
+    window.addEventListener('load', () => {
+      renderDashboard();
+    });
+  </script>
+</body>
+</html>
